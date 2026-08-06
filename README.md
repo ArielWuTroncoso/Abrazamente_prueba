@@ -177,4 +177,3 @@ Se implementaron los siguientes modelos en inglés ([backend/src/main/java/com/e
 - **Revisiones Automatizadas ([sourcery.yml](file:///c:/Users/Ricardo/Desktop/rep/mental-app/.github/workflows/sourcery.yml)):** Integración con Sourcery AI para PRs.
 
 # Abrazamente_grupo1
-# Abrazamente_prueba

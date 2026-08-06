@@ -47,6 +47,14 @@ BEGIN
     END IF;
 END $$;
 
+-- Algunas instalaciones antiguas declararon estas columnas como NOT NULL sin
+-- DEFAULT. Las migraciones de datos no siempre las incluyen explícitamente,
+-- por lo que normalizamos el default antes de insertar usuarios demo.
+ALTER TABLE public.usuarios
+    ALTER COLUMN fecha_creacion SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE public.usuarios
+    ALTER COLUMN fecha_actualizacion SET DEFAULT CURRENT_TIMESTAMP;
+
 -- 1. Insertar Categorias de Recursos
 INSERT INTO categorias_recursos (id, nombre, descripcion) VALUES
 (1, 'Ansiedad', 'Recursos enfocados en regulacion de ansiedad y ataques de panico'),
