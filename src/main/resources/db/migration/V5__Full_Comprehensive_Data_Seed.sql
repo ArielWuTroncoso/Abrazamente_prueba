@@ -5,14 +5,18 @@
 
 -- 1. Asegurar Roles
 -- Nombres canónicos alineados con V2 (id 1=usuario, 2=profesional, 3=admin).
-INSERT INTO roles (id, nombre, descripcion)
-SELECT v.id, v.nombre, v.descripcion
+INSERT INTO roles (nombre, descripcion)
+SELECT v.nombre, v.descripcion
 FROM (VALUES
   (1, 'usuario', 'Usuario estandar paciente o cliente'),
   (2, 'profesional', 'Profesional terapeuta o psicologo certificado'),
   (3, 'admin', 'Administrador del sistema Abrazamente')
 ) AS v(id, nombre, descripcion)
-WHERE NOT EXISTS (SELECT 1 FROM roles t WHERE t.id = v.id);
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM roles t
+    WHERE LOWER(t.nombre) = LOWER(v.nombre)
+);
 
 -- 2. Asegurar Usuarios
 -- Los hashes de id 1 y 2 se corrigen en V7 (contraseñas demo conocidas).
@@ -32,16 +36,22 @@ WHERE NOT EXISTS (SELECT 1 FROM usuarios t WHERE t.id = v.id);
 -- rol_id: 1=usuario, 2=profesional, 3=admin (ids de V2/V5).
 -- admin(1)->admin, paciente(2)->usuario, profesionales(201-204)->profesional.
 INSERT INTO usuario_roles (usuario_id, rol_id)
-SELECT v.usuario_id, v.rol_id
+SELECT v.usuario_id, r.id
 FROM (VALUES
-  (1, 3),
-  (2, 1),
-  (201, 2),
-  (202, 2),
-  (203, 2),
-  (204, 2)
-) AS v(usuario_id, rol_id)
-WHERE NOT EXISTS (SELECT 1 FROM usuario_roles t WHERE t.usuario_id = v.usuario_id AND t.rol_id = v.rol_id);
+  (1, 'admin'),
+  (2, 'usuario'),
+  (201, 'profesional'),
+  (202, 'profesional'),
+  (203, 'profesional'),
+  (204, 'profesional')
+) AS v(usuario_id, rol_nombre)
+JOIN roles r ON LOWER(r.nombre) = LOWER(v.rol_nombre)
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM usuario_roles t
+    WHERE t.usuario_id = v.usuario_id
+      AND t.rol_id = r.id
+);
 
 -- 4. Asegurar Especialidades
 INSERT INTO especialidades (id, nombre, descripcion)
