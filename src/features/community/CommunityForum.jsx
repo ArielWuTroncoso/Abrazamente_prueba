@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
+import { getToken } from '../../services/tokenStore';
 import { useState, useEffect } from 'react';
 import { Search, MoreHorizontal, MessageSquare, Heart, Share2, Plus, Trash2, ShieldCheck, UserCheck } from 'lucide-react';
 
@@ -78,13 +79,18 @@ export default function CommunityForum() {
   const [topics, setTopics] = useState(INITIAL_TOPICS);
   const [posts, setPosts] = useState([]);
 
-  const API_BASE_URL = 'https://mental-app-backend-3joc.onrender.com';
+  const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://mental-app-backend-3joc.onrender.com';
+
+  const authHeaders = () => {
+    const token = getToken();
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  };
 
   const fetchCommunityData = () => {
-    fetch(`${API_BASE_URL}/api/foros`)
+    fetch(`${API_BASE_URL}/api/foros`, { headers: authHeaders() })
         .then(res => res.ok ? res.json() : [])
         .then(data => {
-          if (Array.isArray(data) && data.length > 0) {
+          if (Array.isArray(data)) {
             const apiTopics = [
               { id: 'todos', name: 'Todas las temáticas', desc: 'Todo el muro', count: 0, color: 'bg-blue-500' },
               ...data.map((f, i) => ({
@@ -100,18 +106,18 @@ export default function CommunityForum() {
         })
         .catch(err => console.warn('Usando foros por defecto:', err));
 
-    fetch(`${API_BASE_URL}/api/foros/temas/recientes`)
+    fetch(`${API_BASE_URL}/api/foros/temas/recientes`, { headers: authHeaders() })
         .then(res => res.ok ? res.json() : [])
         .then(data => {
-          if (Array.isArray(data) && data.length > 0) {
+          if (Array.isArray(data)) {
             const apiPosts = data.map(t => ({
               id: t.id,
-              author: t.usuario ? `${t.usuario.nombres} ${t.usuario.apellidos?.[0] || ''}.` : 'Comunidad AbrazaMente',
-              initials: t.usuario ? `${t.usuario.nombres?.[0] || 'A'}${t.usuario.apellidos?.[0] || 'M'}` : 'AM',
+              author: t.anonimo ? 'Miembro anónimo' : (t.autor || 'Comunidad AbrazaMente'),
+              initials: t.anonimo ? 'MA' : (t.iniciales || 'AM'),
               color: 'from-blue-400 to-blue-600',
-              anonymous: false,
-              isMine: user && t.usuario?.id === user.id,
-              topic: t.foro ? t.foro.id.toString() : 'todos',
+              anonymous: Boolean(t.anonimo),
+              isMine: user && t.autorId === user.id,
+              topic: t.foroId ? t.foroId.toString() : 'todos',
               time: new Date(t.fechaCreacion).toLocaleDateString(),
               text: `${t.titulo}\n\n${t.contenido || ''}`,
               likes: t.vistas || 5,
@@ -129,7 +135,7 @@ export default function CommunityForum() {
   }, [user]);
 
   const [composerText, setComposerText] = useState('');
-  const [composerTopic, setComposerTopic] = useState('ansiedad');
+  const [composerTopic, setComposerTopic] = useState('1');
   const [composerAnon, setComposerAnon] = useState(false);
 
   const [isAddingTopic, setIsAddingTopic] = useState(false);
@@ -150,11 +156,14 @@ export default function CommunityForum() {
       const response = await fetch(`${API_BASE_URL}/api/foros/temas`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          ...authHeaders()
         },
         body: JSON.stringify({
+          foroId: Number(composerTopic),
           titulo: composerAnon ? 'Publicación Anónima' : `Publicación de ${user?.nombres || 'Tú'}`,
-          contenido: composerText.trim()
+          contenido: composerText.trim(),
+          anonimo: composerAnon
         })
       });
 
@@ -184,9 +193,17 @@ export default function CommunityForum() {
     }));
   }
 
-  function deletePost(postId) {
+  async function deletePost(postId) {
     if (!window.confirm('¿Eliminar esta publicación? Esta acción no se puede deshacer.')) return;
-    setPosts(list => list.filter(p => p.id !== postId));
+    const response = await fetch(`${API_BASE_URL}/api/foros/temas/${postId}`, {
+      method: 'DELETE',
+      headers: authHeaders()
+    });
+    if (!response.ok) {
+      showToast('No se pudo eliminar la publicaciÃ³n.');
+      return;
+    }
+    await fetchCommunityData();
     showToast('Publicación eliminada correctamente');
   }
 

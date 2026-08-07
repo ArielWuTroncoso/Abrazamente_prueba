@@ -5,5 +5,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface ForoTemaRepository extends JpaRepository<ForoTema, Integer> {
-    List<ForoTema> findByForoId(Integer forumId);
+    List<ForoTema> findByForoIdOrderByFechaCreacionDesc(Integer forumId);
+    List<ForoTema> findAllByOrderByFechaCreacionDesc();
 }

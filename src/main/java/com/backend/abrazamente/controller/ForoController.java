@@ -36,13 +36,13 @@ public class ForoController {
     @GetMapping("/{forumId}/temas")
     @Transactional(readOnly = true)
     public ResponseEntity<List<ForoTemaResponseDTO>> obtenerTemasPorForo(@PathVariable Integer forumId) {
-        return ResponseEntity.ok(foroTemaRepository.findByForoId(forumId).stream().map(this::toResponse).toList());
+        return ResponseEntity.ok(foroTemaRepository.findByForoIdOrderByFechaCreacionDesc(forumId).stream().map(this::toResponse).toList());
     }
 
     @GetMapping("/temas/recientes")
     @Transactional(readOnly = true)
     public ResponseEntity<List<ForoTemaResponseDTO>> obtenerTemasRecientes() {
-        return ResponseEntity.ok(foroTemaRepository.findAll().stream().map(this::toResponse).toList());
+        return ResponseEntity.ok(foroTemaRepository.findAllByOrderByFechaCreacionDesc().stream().map(this::toResponse).toList());
     }
 
     @PostMapping("/temas")
