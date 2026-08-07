@@ -21,7 +21,7 @@ WHERE NOT EXISTS (
 -- 2. Asegurar Usuarios
 -- Los hashes de id 1 y 2 se corrigen en V7 (contraseñas demo conocidas).
 INSERT INTO usuarios (id, email, password_hash, run, nombres, apellidos, fecha_nacimiento, genero, estado_civil, ciudad, telefono, bio, estado)
-SELECT v.id, v.email, v.password_hash, v.run, v.nombres, v.apellidos, v.fecha_nacimiento, v.genero, v.estado_civil, v.ciudad, v.telefono, v.bio, v.estado
+SELECT v.id, v.email, v.password_hash, v.run, v.nombres, v.apellidos, CAST(v.fecha_nacimiento AS DATE), v.genero, v.estado_civil, v.ciudad, v.telefono, v.bio, v.estado
 FROM (VALUES
   (1, 'admin@abrazamente.cl', '$2a$10$wE9lE78g1n.8gX9g/1q7uO7gX9g/1q7uO7gX9g/1q7uO7gX9g/1q7', '11.111.111-1', 'Administrador', 'Sistema', '1990-01-01', 'Otro', 'Soltero/a', 'Santiago', '+56 9 1111 2222', 'Cuenta administrativa principal de AbrazaMente.', 'activo'),
   (2, 'paciente.demostrativo@abrazamente.cl', '$2a$10$wE9lE78g1n.8gX9g/1q7uO7gX9g/1q7uO7gX9g/1q7uO7gX9g/1q7', '12.345.678-9', 'Ricardo', 'Sanhueza', '1996-08-15', 'Masculino', 'Soltero/a', 'Concepción', '+56 9 1234 5678', 'Usuario en seguimiento de salud mental y bienestar emocional.', 'activo'),
